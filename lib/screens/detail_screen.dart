@@ -5,7 +5,8 @@ import '../models/publication.dart';
 
 /// Screen showing full details of a single publication.
 class DetailScreen extends StatefulWidget {
-  const DetailScreen({super.key});
+  final Publication? publication;
+  const DetailScreen({super.key, this.publication});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();
@@ -16,10 +17,20 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final publication =
-        ModalRoute.of(context)!.settings.arguments as Publication;
+    final publication = widget.publication ?? 
+        (ModalRoute.of(context)?.settings.arguments as Publication?);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+
+    if (publication == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Error')),
+        body: const Center(child: Text('No publication data found!')),
+      );
+    }
+
+    final abstractText = publication.abstractText ?? '';
+    final isLongAbstract = abstractText.length > 200;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
